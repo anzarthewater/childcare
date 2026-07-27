@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - UCDS Childcare</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Verdana, Geneva, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      color: #111;
+    }
+    .top {
+      background: #2d1b4e;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .top h1 { font-size: 18px; font-weight: 700; }
+    .top-right { display: flex; align-items: center; gap: 16px; }
+    .top-right span { font-size: 13px; opacity: 0.8; }
+    .top-right a {
+      font-size: 13px;
+      color: #c0abd6;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .top-right a:hover { color: #fff; }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+    .stats {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px 24px;
+      flex: 1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .stat-card .num { font-size: 28px; font-weight: 800; }
+    .stat-card .num.green { color: #16a34a; }
+    .stat-card .num.orange { color: #d97706; }
+    .stat-card .num.purple { color: #6d4a9e; }
+    .stat-card .label { font-size: 12px; color: #888; margin-top: 2px; }
+
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      background: #fff;
+      border-radius: 12px;
+    }
+    .empty h2 { font-size: 18px; color: #666; margin-bottom: 6px; }
+    .empty p { font-size: 14px; color: #999; }
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+    }
+    .spinner {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border: 3px solid #e8e0f0;
+      border-top-color: #6d4a9e;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .submission {
+      background: #fff;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+    .submission:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .submission-header {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    .submission-header .left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .submission-header .name { font-weight: 700; font-size: 15px; color: #2d1b4e; }
+    .submission-header .date {
+      font-size: 12px;
+      color: #999;
+      background: #f5f5f5;
+      padding: 2px 10px;
+      border-radius: 100px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 100px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge.approved { background: #f0fdf4; color: #16a34a; }
+    .badge.pending { background: #fffbeb; color: #d97706; }
+    .submission-header .arrow {
+      font-size: 12px;
+      color: #bbb;
+      transition: transform 0.2s;
+    }
+    .submission-header .arrow.open { transform: rotate(180deg); }
+    .submission-body {
+      display: none;
+      padding: 0 20px 20px;
+      border-top: 1px solid #f0f0f0;
+    }
+    .submission-body.open { display: block; }
+    .detail-row {
+      display: flex;
+      padding: 10px 0;
+    }
+    .detail-row + .detail-row { border-top: 1px solid #f8f8f8; }
+    .detail-label {
+      width: 110px;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6d4a9e;
+    }
+    .detail-value {
+      font-size: 14px;
+      color: #444;
+      word-break: break-word;
+    }
+    .detail-value.desc { line-height: 1.6; white-space: pre-wrap; }
+    .kids-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #eee;
+    }
+    .kids-section h4 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6d4a9e;
+      margin-bottom: 8px;
+    }
+    .kid-card {
+      background: #f8f5ff;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+    .kid-card .kid-name { font-weight: 700; font-size: 13px; color: #2d1b4e; }
+    .kid-card .kid-detail { font-size: 12px; color: #666; margin-top: 1px; }
+    .kid-card .kid-detail strong { color: #6d4a9e; }
+    .kids-empty {
+      font-size: 12px;
+      color: #bbb;
+      font-style: italic;
+    }
+
+    .action-row {
+      padding-top: 14px;
+      margin-top: 10px;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 10px;
+    }
+    .btn-approve, .btn-unapprove {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.2s;
+    }
+    .btn-approve { background: #16a34a; color: #fff; }
+    .btn-approve:hover { opacity: 0.85; }
+    .btn-unapprove { background: #d97706; color: #fff; }
+    .btn-unapprove:hover { opacity: 0.85; }
+    .btn-approve:disabled, .btn-unapprove:disabled { opacity: 0.5; cursor: default; }
+
+    .signin-prompt {
+      text-align: center;
+      padding: 80px 20px;
+    }
+    .signin-prompt h2 { font-size: 22px; color: #2d1b4e; margin-bottom: 8px; }
+    .signin-prompt p { font-size: 14px; color: #666; margin-bottom: 20px; }
+    .signin-prompt .btn {
+      display: inline-flex;
+      background: #6d4a9e;
+      color: #fff;
+      border-radius: 100px;
+      padding: 12px 28px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .signin-prompt .btn:hover { background: #5a3d87; }
+
+    .denied-prompt {
+      text-align: center;
+      padding: 80px 20px;
+      background: #fff;
+      border-radius: 12px;
+    }
+    .denied-prompt .icon { font-size: 40px; margin-bottom: 12px; }
+    .denied-prompt h2 { font-size: 22px; color: #2d1b4e; margin-bottom: 8px; }
+    .denied-prompt p { font-size: 14px; color: #666; margin-bottom: 6px; line-height: 1.6; }
+    .denied-prompt code {
+      display: inline-block;
+      background: #f5f5f5;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #6d4a9e;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .filter-btn {
+      padding: 8px 18px;
+      border: 1.5px solid #ddd;
+      border-radius: 100px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      color: #888;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover { border-color: #6d4a9e; color: #6d4a9e; }
+    .filter-btn.active { border-color: #6d4a9e; background: #f8f5ff; color: #6d4a9e; }
+
+    @media (max-width: 600px) {
+      .stats { flex-direction: column; }
+      .detail-row { flex-direction: column; gap: 2px; }
+      .detail-label { width: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top">
+    <h1>UCDS Childcare &mdash; Daycares</h1>
+    <div class="top-right">
+      <a href="daycares.html" style="color:#fff;text-decoration:none;font-size:13px;font-weight:600;">View Public Page</a>
+      <span id="userLabel"></span>
+      <a id="signOutLink" style="display:none;">Sign Out</a>
+      <a href="index.html">Home</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Not signed in -->
+    <div class="signin-prompt" id="promptSignIn">
+      <h2>Admin Access Only</h2>
+      <p>Please sign in to manage daycare registrations.</p>
+      <a href="signin.html" class="btn">Sign In</a>
+    </div>
+
+    <!-- Not admin -->
+    <div class="denied-prompt" id="deniedPrompt" style="display:none;">
+      <div class="icon">&#128274;</div>
+      <h2>Access Denied</h2>
+      <p>You are signed in but not registered as an admin.</p>
+      <p>Contact the site owner to get admin access.</p>
+      <p style="margin-top:12px;font-size:12px;color:#999;">Your email: <span id="deniedEmail"></span></p>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loadingState">
+      <div class="spinner"></div>
+      <p>Loading submissions...</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats" id="statsRow" style="display:none;">
+      <div class="stat-card">
+        <div class="num purple" id="statTotal">0</div>
+        <div class="label">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="num green" id="statApproved">0</div>
+        <div class="label">Approved</div>
+      </div>
+      <div class="stat-card">
+        <div class="num orange" id="statPending">0</div>
+        <div class="label">Pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="num purple" id="statKids">0</div>
+        <div class="label">Registered Kids</div>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-bar" id="filterBar" style="display:none;">
+      <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">All</button>
+      <button class="filter-btn" data-filter="approved" onclick="setFilter('approved')">Approved</button>
+      <button class="filter-btn" data-filter="pending" onclick="setFilter('pending')">Pending</button>
+    </div>
+
+    <!-- Empty -->
+    <div class="empty" id="emptyState" style="display:none;">
+      <h2>No submissions yet</h2>
+      <p>Registrations will appear here once daycares fill out the form.</p>
+    </div>
+
+    <!-- Submissions list -->
+    <div id="submissionsList"></div>
+  </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+var config = {
+  apiKey: "AIzaSyDB-75ye1J71GxZFH2Gt1bBG89sNNVIey8",
+  authDomain: "ripnines-b7119.firebaseapp.com",
+  projectId: "ripnines-b7119",
+  storageBucket: "ripnines-b7119.firebasestorage.app",
+  messagingSenderId: "541327244207",
+  appId: "1:541327244207:web:2502bfb6ddfa1d25a6cd5a"
+};
+
+var auth, db;
+try { firebase.initializeApp(config); auth = firebase.auth(); db = firebase.firestore(); } catch (e) {}
+
+var $ = function(id) { return document.getElementById(id); };
+var promptSignIn = $('promptSignIn');
+var deniedPrompt = $('deniedPrompt');
+var deniedEmail = $('deniedEmail');
+var loadingState = $('loadingState');
+var statsRow = $('statsRow');
+var filterBar = $('filterBar');
+var emptyState = $('emptyState');
+var submissionsList = $('submissionsList');
+var statTotal = $('statTotal');
+var statApproved = $('statApproved');
+var statPending = $('statPending');
+var statKids = $('statKids');
+var userLabel = $('userLabel');
+var signOutLink = $('signOutLink');
+
+var allDocs = [];
+var kidsByDaycare = {};
+var currentFilter = 'all';
+
+signOutLink.onclick = function() {
+  if (auth) auth.signOut().catch(function(){});
+};
+
+function formatDate(ts) {
+  if (!ts || !ts.toDate) return 'Just now';
+  var d = ts.toDate();
+  var now = new Date();
+  var diff = (now - d) / 1000;
+  if (diff < 60) return 'Just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' +
+         d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+}
+
+function setFilter(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(function(b) {
+    b.classList.toggle('active', b.dataset.filter === filter);
+  });
+  renderList();
+}
+
+function renderList() {
+  var filtered = allDocs;
+  if (currentFilter === 'approved') {
+    filtered = allDocs.filter(function(doc) { return doc.data().approved === true; });
+  } else if (currentFilter === 'pending') {
+    filtered = allDocs.filter(function(doc) { return doc.data().approved !== true; });
+  }
+
+  if (filtered.length === 0) {
+    emptyState.style.display = 'block';
+    emptyState.querySelector('h2').textContent =
+      currentFilter === 'all' ? 'No submissions yet' :
+      currentFilter === 'approved' ? 'No approved submissions' : 'No pending submissions';
+    submissionsList.innerHTML = '';
+    return;
+  }
+  emptyState.style.display = 'none';
+
+  var html = '';
+  filtered.forEach(function(doc) {
+    var d = doc.data();
+    var id = doc.id;
+    var isApproved = d.approved === true;
+    var dateStr = formatDate(d.timestamp);
+    var badge = isApproved
+      ? '<span class="badge approved">Approved</span>'
+      : '<span class="badge pending">Pending</span>';
+
+    html += '<div class="submission">';
+    html += '  <div class="submission-header" onclick="toggleBody(this)">';
+    html += '    <div class="left">';
+    html += '      <span class="name">' + escapeHtml(d.daycareName || d.name || 'Unnamed') + '</span>';
+    html += '      ' + badge;
+    html += '      <span class="date">' + dateStr + '</span>';
+    html += '    </div>';
+    html += '    <span class="arrow">&#9660;</span>';
+    html += '  </div>';
+    html += '  <div class="submission-body">';
+    html += '    <div class="detail-row"><span class="detail-label">Location</span><span class="detail-value">' + escapeHtml(d.location || '—') + '</span></div>';
+    html += '    <div class="detail-row"><span class="detail-label">Owner</span><span class="detail-value">' + escapeHtml(d.ownerName || '—') + '</span></div>';
+    html += '    <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value">' + escapeHtml(d.phone || '—') + '</span></div>';
+    html += '    <div class="detail-row"><span class="detail-label">Description</span><span class="detail-value desc">' + escapeHtml(d.description || '—') + '</span></div>';
+
+    // Kids registered to this daycare
+    var kids = kidsByDaycare[id] || [];
+    html += '    <div class="kids-section">';
+    html += '      <h4>Registered Kids (' + kids.length + ')</h4>';
+    if (kids.length === 0) {
+      html += '      <p class="kids-empty">No kids registered yet</p>';
+    } else {
+      kids.forEach(function(k) {
+        html += '      <div class="kid-card">';
+        html += '        <div class="kid-name">' + escapeHtml(k.childName || 'Unnamed') + '</div>';
+        html += '        <div class="kid-detail"><strong>Parent:</strong> ' + escapeHtml(k.parentName || '—') + ' &middot; <strong>Age:</strong> ' + escapeHtml(k.ageGroup || '—') + ' &middot; <strong>Phone:</strong> ' + escapeHtml(k.phone || '—') + '</div>';
+        if (k.notes) html += '        <div class="kid-detail"><strong>Notes:</strong> ' + escapeHtml(k.notes) + '</div>';
+        html += '      </div>';
+      });
+    }
+    html += '    </div>';
+
+    html += '    <div class="action-row">';
+    if (isApproved) {
+      html += '      <button class="btn-unapprove" onclick="toggleApprove(\'' + id + '\', false)" id="btn-' + id + '">Unapprove</button>';
+    } else {
+      html += '      <button class="btn-approve" onclick="toggleApprove(\'' + id + '\', true)" id="btn-' + id + '">Approve</button>';
+    }
+    html += '    </div>';
+    html += '  </div>';
+    html += '</div>';
+  });
+
+  submissionsList.innerHTML = html;
+}
+
+function toggleApprove(id, approve) {
+  var btn = document.getElementById('btn-' + id);
+  if (btn) btn.disabled = true;
+
+  db.collection('registrations').doc(id).update({
+    approved: approve
+  }).then(function() {
+    // Update local data
+    allDocs.forEach(function(doc) {
+      if (doc.id === id) {
+        var data = doc.data();
+        data.approved = approve;
+      }
+    });
+    updateStats();
+    renderList();  })
+  .catch(function(err) {
+    var containerEl = document.getElementById('submissionsList');
+    var errDiv = document.createElement('div');
+    errDiv.style.cssText = 'background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 14px;font-size:13px;color:#dc2626;margin-bottom:16px;';
+    errDiv.textContent = 'Failed to update: ' + err.message;
+    containerEl.insertBefore(errDiv, containerEl.firstChild);
+    if (btn) btn.disabled = false;
+  });
+}
+
+function updateStats() {
+  var total = allDocs.length;
+  var approved = allDocs.filter(function(doc) { return doc.data().approved === true; }).length;
+  var pending = total - approved;
+  statTotal.textContent = total;
+  statApproved.textContent = approved;
+  statPending.textContent = pending;
+
+  // Count total kids across all daycares
+  var kidCount = 0;
+  for (var key in kidsByDaycare) {
+    kidCount += kidsByDaycare[key].length;
+  }
+  statKids.textContent = kidCount;
+}
+
+function renderSubmissions(snap) {
+  loadingState.style.display = 'none';
+  allDocs = snap.docs;
+
+  if (allDocs.length === 0) {
+    emptyState.style.display = 'block';
+    statsRow.style.display = 'none';
+    filterBar.style.display = 'none';
+    submissionsList.innerHTML = '';
+    return;
+  }
+
+  statsRow.style.display = 'flex';
+  filterBar.style.display = 'flex';
+  updateStats();
+  renderList();
+}
+
+function toggleBody(header) {
+  var body = header.nextElementSibling;
+  var arrow = header.querySelector('.arrow');
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+function escapeHtml(str) {
+  var div = document.createElement('div');
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+}
+
+function loadKidsData() {
+  db.collection('kid_registrations').get().then(function(kidSnap) {
+    kidsByDaycare = {};
+    kidSnap.docs.forEach(function(kidDoc) {
+      var kd = kidDoc.data();
+      var daycareId = kd.daycareId;
+      if (!kidsByDaycare[daycareId]) kidsByDaycare[daycareId] = [];
+      kidsByDaycare[daycareId].push(kd);
+    });
+    // Re-render to show kids
+    updateStats();
+    renderList();
+  }).catch(function() {
+    // Kid data unavailable — daycares still show
+    kidsByDaycare = {};
+    updateStats();
+    renderList();
+  });
+}
+
+function loadAdminData() {
+  loadingState.style.display = 'block';
+  statsRow.style.display = 'none';
+  filterBar.style.display = 'none';
+  submissionsList.innerHTML = '';
+
+  db.collection('registrations')
+    .orderBy('timestamp', 'desc')
+    .get()
+    .then(function(regSnap) {
+      kidsByDaycare = {};
+      renderSubmissions(regSnap);
+      // Load kid registrations separately — won't break the page if it fails
+      loadKidsData();
+    })
+    .catch(function(err) {
+      loadingState.style.display = 'none';
+      submissionsList.innerHTML = '<div class="empty"><h2>Error loading data</h2><p>' + escapeHtml(err.message) + '</p></div>';
+    });
+}
+
+function hideAll() {
+  promptSignIn.style.display = 'none';
+  deniedPrompt.style.display = 'none';
+  loadingState.style.display = 'none';
+  statsRow.style.display = 'none';
+  filterBar.style.display = 'none';
+  emptyState.style.display = 'none';
+  submissionsList.innerHTML = '';
+}
+
+if (auth) {
+  auth.onAuthStateChanged(function(user) {
+    if (user) {
+      hideAll();
+      signOutLink.style.display = 'inline';
+      userLabel.textContent = user.displayName || user.email || '';
+
+      // Check if user is in admins collection
+      db.collection('admins').doc(user.email).get().then(function(adminDoc) {
+        if (adminDoc.exists) {
+          loadAdminData();
+        } else {
+          deniedPrompt.style.display = 'block';
+          deniedEmail.textContent = user.email;
+        }
+      }).catch(function() {
+        // Can't verify admin status — deny access
+        deniedPrompt.style.display = 'block';
+        deniedEmail.textContent = user.email + ' (permission check failed)';
+      });
+    } else {
+      hideAll();
+      signOutLink.style.display = 'none';
+      userLabel.textContent = '';
+      promptSignIn.style.display = 'block';
+    }
+  });
+}
+</script>
+</body>
+</html>

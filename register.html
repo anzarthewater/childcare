@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - UCDS Childcare</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Verdana, Geneva, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    h1 { font-size: 22px; text-align: center; margin-bottom: 4px; }
+    .sub { font-size: 14px; color: #666; text-align: center; margin-bottom: 24px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 0 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+    .field input { height: 44px; }
+    .field textarea { padding: 12px 14px; min-height: 100px; resize: vertical; }
+    .field input:focus, .field textarea:focus { border-color: #6d4a9e; }
+    .field .err { font-size: 12px; color: #dc2626; margin-top: 3px; display: none; }
+    .field .err.show { display: block; }
+    .field.err input, .field.err textarea { border-color: #dc2626 !important; }
+    .btn {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 100px;
+      background: #6d4a9e;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .banner {
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .banner.success { display: block; background: #f0fdf4; border: 1px solid #bbf7d0; color: #16a34a; }
+    .banner.error { display: block; background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
+    .logo {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #6d4a9e;
+    }
+    .logo a { color: inherit; text-decoration: none; }
+    .back-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+    }
+    .back-link a { color: #6d4a9e; font-weight: 600; text-decoration: underline; }
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .success-box.show { display: block; }
+    .success-box .checkmark {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #f0fdf4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 28px;
+      color: #16a34a;
+    }
+    .success-box h2 { font-size: 20px; margin-bottom: 8px; color: #111; }
+    .success-box p { font-size: 14px; color: #666; margin-bottom: 20px; }
+    .success-box .btn { max-width: 200px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <a href="index.html">UCDS Childcare</a>
+  </div>
+
+  <!-- Form -->
+  <div id="formWrap">
+    <h1>Daycare Registration</h1>
+    <p class="sub">Fill in the details below to register your daycare</p>
+    <div class="banner" id="banner"></div>
+    <div class="field" id="gDaycare">
+      <label>Daycare Name</label>
+      <input type="text" id="inDaycare" placeholder="e.g. Sunshine Daycare">
+      <div class="err" id="errDaycare"></div>
+    </div>
+    <div class="field" id="gOwner">
+      <label>Owner Name</label>
+      <input type="text" id="inOwner" placeholder="Owner's full name" autocomplete="name">
+      <div class="err" id="errOwner"></div>
+    </div>
+    <div class="field" id="gLoc">
+      <label>Location</label>
+      <input type="text" id="inLoc" placeholder="City, State" autocomplete="address-level2">
+      <div class="err" id="errLoc"></div>
+    </div>
+    <div class="field" id="gPhone">
+      <label>Phone Number</label>
+      <input type="tel" id="inPhone" placeholder="(555) 123-4567" autocomplete="tel">
+      <div class="err" id="errPhone"></div>
+    </div>
+    <div class="field" id="gDesc">
+      <label>Description</label>
+      <textarea id="inDesc" placeholder="Tell us about your location — space, needs, preferred start date, any questions..."></textarea>
+      <div class="err" id="errDesc"></div>
+    </div>
+    <button class="btn" id="btnSubmit">Submit Registration</button>
+  </div>
+
+  <!-- Success -->
+  <div class="success-box" id="successBox">
+    <div class="checkmark">&#10003;</div>
+    <h2>Registration Submitted!</h2>
+    <p>Thank you! We've received your registration and will reach out soon with next steps.</p>
+    <a href="index.html" class="btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">Back to Home</a>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+var config = {
+  apiKey: "AIzaSyDB-75ye1J71GxZFH2Gt1bBG89sNNVIey8",
+  authDomain: "ripnines-b7119.firebaseapp.com",
+  projectId: "ripnines-b7119",
+  storageBucket: "ripnines-b7119.firebasestorage.app",
+  messagingSenderId: "541327244207",
+  appId: "1:541327244207:web:2502bfb6ddfa1d25a6cd5a"
+};
+
+var db;
+try { firebase.initializeApp(config); db = firebase.firestore(); } catch (e) {}
+
+var $ = function(id) { return document.getElementById(id); };
+
+var inDaycare = $('inDaycare'), inOwner = $('inOwner'), inLoc = $('inLoc'), inPhone = $('inPhone'), inDesc = $('inDesc');
+var gDaycare = $('gDaycare'), gOwner = $('gOwner'), gLoc = $('gLoc'), gPhone = $('gPhone'), gDesc = $('gDesc');
+var errDaycare = $('errDaycare'), errOwner = $('errOwner'), errLoc = $('errLoc'), errPhone = $('errPhone'), errDesc = $('errDesc');
+var banner = $('banner');
+var btn = $('btnSubmit');
+var formWrap = $('formWrap');
+var successBox = $('successBox');
+
+function clr() {
+  [errDaycare, errOwner, errLoc, errPhone, errDesc].forEach(function(e){ e.textContent=''; e.classList.remove('show'); });
+  [gDaycare, gOwner, gLoc, gPhone, gDesc].forEach(function(g){ g.classList.remove('err'); });
+  banner.textContent=''; banner.className='banner';
+}
+
+function se(e, g, m) { e.textContent = m; e.classList.toggle('show', !!m); g.classList.toggle('err', !!m); }
+
+btn.onclick = function() {
+  clr();
+  var daycare = inDaycare.value.trim();
+  var owner = inOwner.value.trim();
+  var loc = inLoc.value.trim();
+  var phone = inPhone.value.trim();
+  var desc = inDesc.value.trim();
+  var hasErr = false;
+
+  if (!daycare) { se(errDaycare, gDaycare, 'Enter your daycare name'); hasErr = true; }
+  if (!owner) { se(errOwner, gOwner, 'Enter the owner name'); hasErr = true; }
+  if (!loc) { se(errLoc, gLoc, 'Enter your location'); hasErr = true; }
+  if (!phone) { se(errPhone, gPhone, 'Enter your phone number'); hasErr = true; }
+  if (!desc) { se(errDesc, gDesc, 'Describe your daycare'); hasErr = true; }
+
+  if (hasErr) return;
+
+  if (!db) {
+    banner.textContent = 'Firestore is unavailable. Please try again later.';
+    banner.className = 'banner error';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+
+  db.collection('registrations').add({
+    daycareName: daycare,
+    ownerName: owner,
+    location: loc,
+    phone: phone,
+    description: desc,
+    approved: false,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function() {
+    formWrap.style.display = 'none';
+    successBox.classList.add('show');
+  }).catch(function(err) {
+    banner.textContent = 'Error: ' + (err.message || 'Could not save registration.');
+    banner.className = 'banner error';
+    btn.disabled = false;
+    btn.textContent = 'Submit Registration';
+  });
+};
+</script>
+</body>
+</html>

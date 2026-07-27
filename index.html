@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UCDS Childcare</title>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Verdana, Geneva, sans-serif;
+      background: #fff;
+      color: #111;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    .top-bar {
+      background: #f8f5ff;
+      border-bottom: 1px solid #e8e0f0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .top-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .top-brand {
+      font-size: 18px;
+      font-weight: 800;
+      color: #6d4a9e;
+      letter-spacing: -0.3px;
+    }
+    .top-links { display: flex; gap: 24px; }
+    .top-links a {
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      transition: color 0.2s;
+    }
+    .top-links a:hover { color: #6d4a9e; }
+    .hero {
+      background: linear-gradient(135deg, #f8f5ff 0%, #f0ebf8 50%, #e8e0f0 100%);
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+    }
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 60px 24px;
+      display: flex;
+      align-items: center;
+      gap: 60px;
+    }
+    .hero-text { flex: 1; max-width: 540px; }
+    .hero-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: #6d4a9e;
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 100px;
+      margin-bottom: 16px;
+    }
+    .hero-text h1 {
+      font-size: 60px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      color: #2d1b4e;
+      margin-bottom: 16px;
+    }
+    .hero-text p {
+      font-size: 16px;
+      line-height: 1.7;
+      color: #555;
+      margin-bottom: 28px;
+    }
+    .hero-btn {
+      display: inline-flex;
+      background: #6d4a9e;
+      color: #fff;
+      border-radius: 100px;
+      padding: 14px 32px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .hero-btn:hover { background: #5a3d87; transform: scale(1.02); }
+    .hero-visual {
+      flex: 1;
+      height: 460px;
+      background: linear-gradient(145deg, #d4c4ed, #c0abd6);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-circle {
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #e8dff5, #b8a0d0);
+      animation: float 4s ease-in-out infinite;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); opacity: 0.7; }
+      50% { transform: translateY(-16px); opacity: 1; }
+    }
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+    .section-title {
+      font-size: 30px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 48px;
+      color: #2d1b4e;
+    }
+    .about { background: #fff; }
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .about-card {
+      background: #f8f5ff;
+      border-radius: 16px;
+      padding: 32px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .about-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(109,74,158,0.1);
+    }
+    .about-icon { font-size: 36px; margin-bottom: 12px; }
+    .about-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #2d1b4e; }
+    .about-card p { font-size: 14px; line-height: 1.7; color: #555; }
+    .info { background: #f8f5ff; }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    .info-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      border: 1px solid #e8e0f0;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .info-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    .info-card h3 { font-size: 17px; font-weight: 700; color: #2d1b4e; margin-bottom: 4px; }
+    .info-age {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6d4a9e;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .info-card p { font-size: 14px; line-height: 1.7; color: #555; }
+    .register-section {
+      background: linear-gradient(135deg, #f8f5ff 0%, #f0ebf8 100%);
+      text-align: center;
+    }
+    .register-intro {
+      max-width: 560px;
+      margin: 0 auto 28px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: #555;
+    }
+    .register-cta {
+      display: inline-flex;
+      background: #6d4a9e;
+      color: #fff;
+      border-radius: 100px;
+      padding: 14px 36px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .register-cta:hover { background: #5a3d87; transform: scale(1.02); }
+    .footer {
+      background: #2d1b4e;
+      color: #c0abd6;
+      text-align: center;
+    }
+    .footer .section-inner { padding: 24px; }
+    .footer p { font-size: 13px; }
+    @media (max-width: 768px) {
+      .hero-inner { flex-direction: column; gap: 32px; text-align: center; }
+      .hero-text h1 { font-size: 36px; }
+      .hero-visual { height: 280px; width: 100%; }
+      .hero-circle { width: 200px; height: 200px; }
+      .about-grid { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .top-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-inner">
+      <a href="index.html" class="top-brand">UCDS Childcare</a>
+      <div class="top-links">
+        <a href="#about">About Us</a>
+        <a href="#info">Programs</a>
+        <a href="register.html">Register a Daycare</a>
+        <a href="daycares.html">Find a Daycare</a>
+        <a href="signin.html" id="authLink">Sign In</a>
+        <span id="userMenu" style="display:none;">
+          <span id="userName" style="font-weight:700;color:#6d4a9e;"></span>
+          <a href="admin.html" style="margin-left:12px;font-size:12px;color:#6d4a9e;font-weight:600;">Admin</a>
+          <a id="signOutBtn" style="margin-left:8px;font-size:12px;color:#999;cursor:pointer;">Sign Out</a>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="hero-badge">Welcome to</span>
+        <h1>UCDS<br>Childcare</h1>
+        <p>A safe, nurturing environment where children learn, grow, and thrive. Our experienced staff provides quality early childhood education for your family.</p>
+        <a href="signin.html" class="hero-btn">Get Started</a>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-circle">
+            <img src="https://vivvidotcom.wpcomstaging.com/wp-content/uploads/2023/06/VivviFinals-135.jpg" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Us -->
+  <section class="about" id="about">
+    <div class="section-inner">
+      <h2 class="section-title">About Us</h2>
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="about-icon">&#127968;</div>
+          <h3>Our Mission</h3>
+          <p>To provide exceptional childcare in a safe, inclusive environment that promotes social, emotional, and cognitive development for every child.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">&#128101;</div>
+          <h3>Our Staff</h3>
+          <p>Our team consists of certified early childhood educators with years of experience. Every staff member is CPR certified and background checked.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">&#127891;</div>
+          <h3>Our Approach</h3>
+          <p>We follow a play-based learning curriculum that encourages creativity, curiosity, and critical thinking through structured activities and free exploration.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Info Section -->
+  <section class="info" id="info">
+    <div class="section-inner">
+      <h2 class="section-title">Programs &amp; Information</h2>
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>Infant Program</h3>
+          <p class="info-age">Ages 6 weeks - 12 months</p>
+          <p>Our infant program provides a warm, responsive environment where babies receive individualized attention, sensory stimulation, and nurturing care.</p>
+        </div>
+        <div class="info-card">
+          <h3>Toddler Program</h3>
+          <p class="info-age">Ages 12 - 24 months</p>
+          <p>Designed for curious toddlers, this program encourages language development, motor skills, and social interaction through guided play and routines.</p>
+        </div>
+        <div class="info-card">
+          <h3>Preschool Program</h3>
+          <p class="info-age">Ages 2 - 4 years</p>
+          <p>A comprehensive preschool curriculum that prepares children for kindergarten with early literacy, math concepts, science exploration, and creative arts.</p>
+        </div>
+        <div class="info-card">
+          <h3>Before &amp; After School</h3>
+          <p class="info-age">Ages 5 - 12 years</p>
+          <p>Supervised care before and after school with homework help, enrichment activities, and free play in a safe, structured environment.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Register -->
+  <section class="register-section" id="register">
+    <div class="section-inner">
+      <h2 class="section-title">Register Your Location</h2>
+      <p class="register-intro">Interested in running a daycare? Fill out our registration form to get started. We'll reach out with availability and next steps.</p>
+      <a href="register.html" class="register-cta">Register Now</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="section-inner">
+      <p>&copy; 2026 UCDS Childcare. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script>
+    var config = {
+      apiKey: "AIzaSyDB-75ye1J71GxZFH2Gt1bBG89sNNVIey8",
+      authDomain: "ripnines-b7119.firebaseapp.com",
+      projectId: "ripnines-b7119",
+      storageBucket: "ripnines-b7119.firebasestorage.app",
+      messagingSenderId: "541327244207",
+      appId: "1:541327244207:web:2502bfb6ddfa1d25a6cd5a"
+    };
+    var auth;
+    try { firebase.initializeApp(config); auth = firebase.auth(); } catch (e) {}
+    var authLink = document.getElementById('authLink');
+    var userMenu = document.getElementById('userMenu');
+    var userName = document.getElementById('userName');
+    var signOutBtn = document.getElementById('signOutBtn');
+    auth.onAuthStateChanged(function(user) {
+      if (user) {
+        authLink.style.display = 'none';
+        userMenu.style.display = 'inline';
+        userName.textContent = user.displayName || user.email;
+      } else {
+        authLink.style.display = 'inline';
+        userMenu.style.display = 'none';
+      }
+    });
+    signOutBtn.onclick = function() {
+      auth.signOut().catch(function(){});
+    };
+  </script>
+</body>
+</html>

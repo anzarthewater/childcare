@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find a Daycare - UCDS Childcare</title>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Verdana, Geneva, sans-serif;
+      background: #f5f5f5;
+      color: #111;
+      min-height: 100vh;
+    }
+    .top {
+      background: #2d1b4e;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .top h1 { font-size: 18px; font-weight: 700; }
+    .top-right { display: flex; align-items: center; gap: 16px; }
+    .top-right a {
+      font-size: 13px;
+      color: #c0abd6;
+      text-decoration: none;
+    }
+    .top-right a:hover { color: #fff; }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+    }
+    .spinner {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border: 3px solid #e8e0f0;
+      border-top-color: #6d4a9e;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      background: #fff;
+      border-radius: 12px;
+    }
+    .empty h2 { font-size: 18px; color: #666; margin-bottom: 6px; }
+    .empty p { font-size: 14px; color: #999; }
+
+    .daycare-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .daycare-card:hover {
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      transform: translateY(-2px);
+    }
+    .daycare-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #2d1b4e;
+      margin-bottom: 4px;
+    }
+    .daycare-card .detail-line {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 2px;
+    }
+    .daycare-card .detail-line strong { color: #6d4a9e; }
+    .daycare-card .desc {
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #555;
+    }
+    .daycare-card .register-btn {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 10px 24px;
+      background: #6d4a9e;
+      color: #fff;
+      border: none;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .daycare-card .register-btn:hover { background: #5a3d87; }
+    .daycare-card .register-btn.active { background: #dc2626; }
+    .daycare-card .register-btn.active:hover { background: #b91c1c; }
+
+    /* Kid Registration Form */
+    .form-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .form-overlay.open { display: flex; }
+    .form-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .form-card h2 { font-size: 20px; margin-bottom: 4px; }
+    .form-card .form-sub { font-size: 13px; color: #888; margin-bottom: 20px; }
+    .form-card .daycare-name {
+      background: #f8f5ff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6d4a9e;
+      margin-bottom: 16px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 0 14px;
+      height: 44px;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+    .field textarea { padding: 12px 14px; height: auto; min-height: 80px; resize: vertical; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: #6d4a9e; }
+    .field .err { font-size: 12px; color: #dc2626; margin-top: 3px; display: none; }
+    .field .err.show { display: block; }
+    .field.err input, .field.err textarea, .field.err select { border-color: #dc2626 !important; }
+
+    .btn {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 100px;
+      background: #6d4a9e;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 6px;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .btn-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: #999;
+      cursor: pointer;
+      float: right;
+      margin-top: -4px;
+    }
+    .btn-close:hover { color: #333; }
+    .banner {
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .banner.success { display: block; background: #f0fdf4; border: 1px solid #bbf7d0; color: #16a34a; }
+    .banner.error { display: block; background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
+
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 30px 10px;
+    }
+    .success-screen.show { display: block; }
+    .success-screen .check {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: #f0fdf4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 26px;
+      color: #16a34a;
+    }
+    .success-screen h3 { font-size: 18px; margin-bottom: 6px; }
+    .success-screen p { font-size: 13px; color: #666; margin-bottom: 16px; }
+
+    @media (max-width: 600px) {
+      .top { flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top">
+    <h1>Find a Daycare</h1>
+    <div class="top-right">
+      <a href="index.html">Home</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Loading -->
+    <div class="loading" id="loadingState">
+      <div class="spinner"></div>
+      <p>Loading daycares...</p>
+    </div>
+
+    <!-- Empty -->
+    <div class="empty" id="emptyState" style="display:none;">
+      <h2>No daycares available yet</h2>
+      <p>Check back soon for registered daycare locations.</p>
+    </div>
+
+    <!-- Daycare list -->
+    <div id="daycareList"></div>
+  </div>
+
+  <!-- Kid Registration Modal -->
+  <div class="form-overlay" id="formOverlay">
+    <div class="form-card">
+      <button class="btn-close" onclick="closeForm()">&times;</button>
+      <h2>Register Your Child</h2>
+      <p class="form-sub">Fill in your child's details to register for this daycare</p>
+      <div class="daycare-name" id="selectedDaycareName"></div>
+
+      <div id="kidFormWrap">
+        <div class="banner" id="kidBanner"></div>
+        <div class="field" id="gChild">
+          <label>Child's Full Name</label>
+          <input type="text" id="inChild" placeholder="Child's name">
+          <div class="err" id="errChild"></div>
+        </div>
+        <div class="field" id="gParent">
+          <label>Parent / Guardian Name</label>
+          <input type="text" id="inParent" placeholder="Your name">
+          <div class="err" id="errParent"></div>
+        </div>
+        <div class="field" id="gPhone">
+          <label>Phone Number</label>
+          <input type="tel" id="inPhone" placeholder="(555) 123-4567">
+          <div class="err" id="errPhone"></div>
+        </div>
+        <div class="field" id="gAge">
+          <label>Child's Age</label>
+          <select id="inAge">
+            <option value="">Select age group...</option>
+            <option value="6-12 months">6-12 months</option>
+            <option value="12-24 months">12-24 months</option>
+            <option value="2-3 years">2-3 years</option>
+            <option value="3-4 years">3-4 years</option>
+            <option value="4-5 years">4-5 years</option>
+            <option value="5-12 years">5-12 years</option>
+          </select>
+          <div class="err" id="errAge"></div>
+        </div>
+        <div class="field" id="gNotes">
+          <label>Notes (optional)</label>
+          <textarea id="inNotes" placeholder="Any special needs, questions, or preferred start date..."></textarea>
+          <div class="err" id="errNotes"></div>
+        </div>
+        <button class="btn" id="btnSubmitKid">Submit Registration</button>
+      </div>
+
+      <div class="success-screen" id="kidSuccess">
+        <div class="check">&#10003;</div>
+        <h3>Registration Submitted!</h3>
+        <p>We've received your child's registration. The daycare will reach out with next steps.</p>
+        <button class="btn" onclick="closeForm()" style="max-width:180px;display:inline-flex;align-items:center;justify-content:center;">Done</button>
+      </div>
+    </div>
+  </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+var config = {
+  apiKey: "AIzaSyDB-75ye1J71GxZFH2Gt1bBG89sNNVIey8",
+  authDomain: "ripnines-b7119.firebaseapp.com",
+  projectId: "ripnines-b7119",
+  storageBucket: "ripnines-b7119.firebasestorage.app",
+  messagingSenderId: "541327244207",
+  appId: "1:541327244207:web:2502bfb6ddfa1d25a6cd5a"
+};
+
+var db;
+try { firebase.initializeApp(config); db = firebase.firestore(); } catch (e) {}
+
+var $ = function(id) { return document.getElementById(id); };
+var daycareList = $('daycareList');
+var loadingState = $('loadingState');
+var emptyState = $('emptyState');
+var formOverlay = $('formOverlay');
+var selectedDaycareName = $('selectedDaycareName');
+var kidFormWrap = $('kidFormWrap');
+var kidSuccess = $('kidSuccess');
+var kidBanner = $('kidBanner');
+
+var inChild = $('inChild'), inParent = $('inParent'), inPhone = $('inPhone'), inAge = $('inAge'), inNotes = $('inNotes');
+var gChild = $('gChild'), gParent = $('gParent'), gPhone = $('gPhone'), gAge = $('gAge'), gNotes = $('gNotes');
+var errChild = $('errChild'), errParent = $('errParent'), errPhone = $('errPhone'), errAge = $('errAge'), errNotes = $('errNotes');
+var btnSubmitKid = $('btnSubmitKid');
+
+var selectedDaycareId = null;
+
+function loadDaycares() {
+  if (!db) {
+    loadingState.style.display = 'none';
+    emptyState.style.display = 'block';
+    emptyState.querySelector('h2').textContent = 'Database unavailable';
+    emptyState.querySelector('p').textContent = 'Please try again later.';
+    return;
+  }
+
+  db.collection('registrations')
+    .where('approved', '==', true)
+    .orderBy('timestamp', 'desc')
+    .get()
+    .then(function(snap) {
+      loadingState.style.display = 'none';
+      var docs = snap.docs;
+      if (docs.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+      emptyState.style.display = 'none';
+      var html = '';
+      docs.forEach(function(doc) {
+        var d = doc.data();
+        html += '<div class="daycare-card">';
+        html += '  <h3>' + escapeHtml(d.daycareName || d.name || 'Unnamed') + '</h3>';
+        html += '  <p class="detail-line"><strong>Location:</strong> ' + escapeHtml(d.location || '—') + '</p>';
+        html += '  <p class="detail-line"><strong>Phone:</strong> ' + escapeHtml(d.phone || '—') + '</p>';
+        html += '  <p class="desc">' + escapeHtml(d.description || '') + '</p>';
+        html += '  <button class="register-btn" onclick="openForm(\'' + doc.id + '\', \'' + escapeHtmlAttr(d.daycareName || d.name || 'Unnamed') + '\')">Register Your Child</button>';
+        html += '</div>';
+      });
+      daycareList.innerHTML = html;
+    })
+    .catch(function(err) {
+      loadingState.style.display = 'none';
+      daycareList.innerHTML = '<div class="empty"><h2>Could not load daycares</h2><p>' + escapeHtml(err.message) + '</p></div>';
+    });
+}
+
+function openForm(id, name) {
+  selectedDaycareId = id;
+  selectedDaycareName.textContent = 'Daycare: ' + name;
+  formOverlay.classList.add('open');
+  kidFormWrap.style.display = 'block';
+  kidSuccess.classList.remove('show');
+  clrKid();
+}
+
+function closeForm() {
+  formOverlay.classList.remove('open');
+  selectedDaycareId = null;
+}
+
+// Close overlay on click outside
+formOverlay.onclick = function(e) {
+  if (e.target === formOverlay) closeForm();
+};
+
+function clrKid() {
+  [errChild, errParent, errPhone, errAge, errNotes].forEach(function(e){ e.textContent=''; e.classList.remove('show'); });
+  [gChild, gParent, gPhone, gAge, gNotes].forEach(function(g){ g.classList.remove('err'); });
+  kidBanner.textContent=''; kidBanner.className='banner';
+  inChild.value=''; inParent.value=''; inPhone.value=''; inAge.value=''; inNotes.value='';
+}
+
+function se(e, g, m) { e.textContent = m; e.classList.toggle('show', !!m); g.classList.toggle('err', !!m); }
+
+btnSubmitKid.onclick = function() {
+  clrKid();
+  var child = inChild.value.trim();
+  var parent = inParent.value.trim();
+  var phone = inPhone.value.trim();
+  var age = inAge.value;
+  var notes = inNotes.value.trim();
+  var hasErr = false;
+
+  if (!child) { se(errChild, gChild, "Enter child's name"); hasErr = true; }
+  if (!parent) { se(errParent, gParent, 'Enter your name'); hasErr = true; }
+  if (!phone) { se(errPhone, gPhone, 'Enter your phone'); hasErr = true; }
+  if (!age) { se(errAge, gAge, 'Select an age group'); hasErr = true; }
+
+  if (hasErr) return;
+
+  if (!db) {
+    kidBanner.textContent = 'Database unavailable. Please try again.';
+    kidBanner.className = 'banner error';
+    return;
+  }
+
+  btnSubmitKid.disabled = true;
+  btnSubmitKid.textContent = 'Submitting...';
+
+  db.collection('kid_registrations').add({
+    daycareId: selectedDaycareId,
+    childName: child,
+    parentName: parent,
+    phone: phone,
+    ageGroup: age,
+    notes: notes,
+    daycareName: selectedDaycareName.textContent.replace('Daycare: ', ''),
+    status: 'pending',
+    approved: false,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function() {
+    kidFormWrap.style.display = 'none';
+    kidSuccess.classList.add('show');
+  }).catch(function(err) {
+    kidBanner.textContent = 'Error: ' + (err.message || 'Could not submit.');
+    kidBanner.className = 'banner error';
+    btnSubmitKid.disabled = false;
+    btnSubmitKid.textContent = 'Submit Registration';
+  });
+};
+
+function escapeHtml(str) {
+  var div = document.createElement('div');
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+}
+
+function escapeHtmlAttr(str) {
+  return str.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+loadDaycares();
+</script>
+</body>
+</html>

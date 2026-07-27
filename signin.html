@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - UCDS Childcare</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Verdana, Geneva, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin: 20px;
+    }
+    h1 { font-size: 22px; text-align: center; margin-bottom: 4px; }
+    .sub { font-size: 14px; color: #666; text-align: center; margin-bottom: 24px; }
+    .tab-bar {
+      display: flex;
+      background: #f0f0f0;
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 24px;
+    }
+    .tab {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      color: #999;
+      transition: all 0.2s;
+    }
+    .tab.active { background: #fff; color: #111; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .form { display: block; }
+    .form.hide { display: none; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus { border-color: #111; }
+    .field .err { font-size: 12px; color: #dc2626; margin-top: 3px; display: none; }
+    .field .err.show { display: block; }
+    .field.err input { border-color: #dc2626 !important; }
+    .btn {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 100px;
+      background: #111;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .switch-text {
+      text-align: center;
+      font-size: 13px;
+      color: #888;
+      margin-top: 16px;
+    }
+    .switch-text a {
+      color: #111;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: #dc2626;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .banner.show { display: block; }
+    .logo {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #6d4a9e;
+    }
+    .logo a { color: inherit; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <a href="index.html">UCDS Childcare</a>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" id="tabSi">Sign In</button>
+    <button class="tab" id="tabCu">Create Account</button>
+  </div>
+
+  <!-- Sign In -->
+  <div class="form" id="formSi">
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to your UCDS Childcare account</p>
+    <div class="banner" id="banSi"></div>
+    <div class="field" id="gSiE">
+      <label>Email</label>
+      <input type="email" id="inSiE" autocomplete="email">
+      <div class="err" id="errSiE"></div>
+    </div>
+    <div class="field" id="gSiP">
+      <label>Password</label>
+      <input type="password" id="inSiP" autocomplete="current-password">
+      <div class="err" id="errSiP"></div>
+    </div>
+    <button class="btn" id="btnSi">Sign In</button>
+    <p class="switch-text">Don't have an account? <a id="goCu">Create one</a></p>
+  </div>
+
+  <!-- Create Account -->
+  <div class="form hide" id="formCu">
+    <h1>Join UCDS Childcare</h1>
+    <p class="sub">Create your account</p>
+    <div class="banner" id="banCu"></div>
+    <div class="field" id="gCuN">
+      <label>Full Name</label>
+      <input type="text" id="inCuN" autocomplete="name">
+      <div class="err" id="errCuN"></div>
+    </div>
+    <div class="field" id="gCuE">
+      <label>Email</label>
+      <input type="email" id="inCuE" autocomplete="email">
+      <div class="err" id="errCuE"></div>
+    </div>
+    <div class="field" id="gCuP">
+      <label>Password</label>
+      <input type="password" id="inCuP" autocomplete="new-password">
+      <div class="err" id="errCuP"></div>
+    </div>
+    <div class="field" id="gCuC">
+      <label>Confirm Password</label>
+      <input type="password" id="inCuC" autocomplete="new-password">
+      <div class="err" id="errCuC"></div>
+    </div>
+    <button class="btn" id="btnCu">Create Account</button>
+    <p class="switch-text">Already a member? <a id="goSi">Sign in</a></p>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+<script>
+var config = {
+  apiKey: "AIzaSyDB-75ye1J71GxZFH2Gt1bBG89sNNVIey8",
+  authDomain: "ripnines-b7119.firebaseapp.com",
+  projectId: "ripnines-b7119",
+  storageBucket: "ripnines-b7119.firebasestorage.app",
+  messagingSenderId: "541327244207",
+  appId: "1:541327244207:web:2502bfb6ddfa1d25a6cd5a"
+};
+
+var auth;
+try { firebase.initializeApp(config); auth = firebase.auth(); } catch (e) {}
+
+var $ = function(id) { return document.getElementById(id); };
+
+var tabSi = $('tabSi'), tabCu = $('tabCu');
+var formSi = $('formSi'), formCu = $('formCu');
+var inSiE = $('inSiE'), inSiP = $('inSiP');
+var inCuN = $('inCuN'), inCuE = $('inCuE'), inCuP = $('inCuP'), inCuC = $('inCuC');
+var btnSi = $('btnSi'), btnCu = $('btnCu');
+var banSi = $('banSi'), banCu = $('banCu');
+var errSiE = $('errSiE'), errSiP = $('errSiP');
+var errCuN = $('errCuN'), errCuE = $('errCuE'), errCuP = $('errCuP'), errCuC = $('errCuC');
+var gSiE = $('gSiE'), gSiP = $('gSiP');
+var gCuN = $('gCuN'), gCuE = $('gCuE'), gCuP = $('gCuP'), gCuC = $('gCuC');
+
+function clr() {
+  [errSiE,errSiP,errCuN,errCuE,errCuP,errCuC].forEach(function(e){ e.textContent=''; e.classList.remove('show'); });
+  [gSiE,gSiP,gCuN,gCuE,gCuP,gCuC].forEach(function(g){ g.classList.remove('err'); });
+  banSi.classList.remove('show'); banSi.textContent='';
+  banCu.classList.remove('show'); banCu.textContent='';
+}
+
+function se(e,g,m) { e.textContent=m; e.classList.toggle('show',!!m); g.classList.toggle('err',!!m); }
+
+function showForm(f) {
+  formSi.classList.add('hide'); formCu.classList.add('hide');
+  f.classList.remove('hide');
+  tabSi.classList.toggle('active',f===formSi);
+  tabCu.classList.toggle('active',f===formCu);
+  clr();
+}
+
+tabSi.onclick=function(){ showForm(formSi); };
+tabCu.onclick=function(){ showForm(formCu); };
+$('goCu').onclick=function(e){ e.preventDefault(); showForm(formCu); };
+$('goSi').onclick=function(e){ e.preventDefault(); showForm(formSi); };
+
+btnSi.onclick=function(){
+  clr();
+  var e=inSiE.value.trim(), p=inSiP.value;
+  var h=false;
+  if(!e){ se(errSiE,gSiE,'Enter your email'); h=true; }
+  if(!p){ se(errSiP,gSiP,'Enter your password'); h=true; }
+  if(h) return;
+  if(!auth){ banSi.textContent='Firebase unavailable'; banSi.classList.add('show'); return; }
+  btnSi.disabled=true; btnSi.textContent='Signing in';
+  auth.signInWithEmailAndPassword(e,p).catch(function(r){
+    if(r.code==='auth/invalid-credential'||r.code==='auth/user-not-found'||r.code==='auth/wrong-password')
+      { banSi.textContent='Invalid email or password'; banSi.classList.add('show'); }
+    else if(r.code==='auth/invalid-email'){ se(errSiE,gSiE,'Invalid email'); }
+    else if(r.code==='auth/too-many-requests'){ banSi.textContent='Too many attempts. Try later.'; banSi.classList.add('show'); }
+    else if(r.code==='auth/network-request-failed'){ banSi.textContent='Network error'; banSi.classList.add('show'); }
+    else { banSi.textContent=r.message; banSi.classList.add('show'); }
+    btnSi.disabled=false; btnSi.textContent='Sign In';
+  });
+};  if (auth) { auth.onAuthStateChanged(function(user) {
+    if (user) { window.location.href = 'index.html'; }
+    else { showForm(formSi); }
+  });}
+
+  btnCu.onclick=function(){
+  clr();
+  var n=inCuN.value.trim(), e=inCuE.value.trim(), p=inCuP.value, c=inCuC.value;
+  var h=false;
+  if(!n){ se(errCuN,gCuN,'Enter your name'); h=true; }
+  if(!e){ se(errCuE,gCuE,'Enter your email'); h=true; }
+  if(!p){ se(errCuP,gCuP,'Create a password'); h=true; }
+  else if(p.length<6){ se(errCuP,gCuP,'At least 6 characters'); h=true; }
+  if(!c){ se(errCuC,gCuC,'Confirm your password'); h=true; }
+  else if(p!==c){ se(errCuC,gCuC,'Passwords do not match'); h=true; }
+  if(h) return;
+  if(!auth){ banCu.textContent='Firebase unavailable'; banCu.classList.add('show'); return; }
+  btnCu.disabled=true; btnCu.textContent='Creating account';
+  auth.createUserWithEmailAndPassword(e,p).then(function(u){
+    return u.user.updateProfile({displayName:n});
+  }).catch(function(r){
+    if(r.code==='auth/email-already-in-use'){ se(errCuE,gCuE,'Email already registered'); banCu.textContent='This email is already in use.'; banCu.classList.add('show'); }
+    else if(r.code==='auth/invalid-email'){ se(errCuE,gCuE,'Invalid email'); }
+    else if(r.code==='auth/weak-password'){ se(errCuP,gCuP,'Password too weak'); }
+    else if(r.code==='auth/operation-not-allowed'){ banCu.textContent='Email/Password not enabled in Firebase Console'; banCu.classList.add('show'); }
+    else if(r.code==='auth/too-many-requests'){ banCu.textContent='Too many attempts'; banCu.classList.add('show'); }
+    else if(r.code==='auth/network-request-failed'){ banCu.textContent='Network error'; banCu.classList.add('show'); }
+    else { banCu.textContent=r.message; banCu.classList.add('show'); }
+    btnCu.disabled=false; btnCu.textContent='Create Account';
+  });
+};
+</script>
+</body>
+</html>
