@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Find a Daycare - UCDS Childcare</title>
-
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: Verdana, Geneva, sans-serif;
+      font-family: 'Roboto', Arial, sans-serif;
       background: #f5f5f5;
       color: #111;
       min-height: 100vh;
@@ -109,7 +109,6 @@
     .daycare-card .register-btn.active { background: #dc2626; }
     .daycare-card .register-btn.active:hover { background: #b91c1c; }
 
-    /* Kid Registration Form */
     .form-overlay {
       display: none;
       position: fixed;
@@ -238,23 +237,20 @@
   </div>
 
   <div class="container">
-    <!-- Loading -->
+    
     <div class="loading" id="loadingState">
       <div class="spinner"></div>
       <p>Loading daycares...</p>
     </div>
 
-    <!-- Empty -->
     <div class="empty" id="emptyState" style="display:none;">
       <h2>No daycares available yet</h2>
       <p>Check back soon for registered daycare locations.</p>
     </div>
 
-    <!-- Daycare list -->
     <div id="daycareList"></div>
   </div>
 
-  <!-- Kid Registration Modal -->
   <div class="form-overlay" id="formOverlay">
     <div class="form-card">
       <button class="btn-close" onclick="closeForm()">&times;</button>
@@ -274,10 +270,27 @@
           <input type="text" id="inParent" placeholder="Your name">
           <div class="err" id="errParent"></div>
         </div>
+        <div class="field" id="gEmail">
+          <label>Parent Email</label>
+          <input type="email" id="inEmail" placeholder="your@email.com">
+          <div class="err" id="errEmail"></div>
+        </div>
         <div class="field" id="gPhone">
           <label>Phone Number</label>
           <input type="tel" id="inPhone" placeholder="(555) 123-4567">
           <div class="err" id="errPhone"></div>
+        </div>
+        <div class="field" id="gTime">
+          <label>Time Period</label>
+          <select id="inTime">
+            <option value="">Select time period...</option>
+            <option value="Full Day">Full Day</option>
+            <option value="Half Day (Morning)">Half Day (Morning)</option>
+            <option value="Half Day (Afternoon)">Half Day (Afternoon)</option>
+            <option value="24 Hour Care">24 Hour Care</option>
+            <option value="Extended Hours">Extended Hours</option>
+          </select>
+          <div class="err" id="errTime"></div>
         </div>
         <div class="field" id="gAge">
           <label>Child's Age</label>
@@ -335,9 +348,9 @@ var kidFormWrap = $('kidFormWrap');
 var kidSuccess = $('kidSuccess');
 var kidBanner = $('kidBanner');
 
-var inChild = $('inChild'), inParent = $('inParent'), inPhone = $('inPhone'), inAge = $('inAge'), inNotes = $('inNotes');
-var gChild = $('gChild'), gParent = $('gParent'), gPhone = $('gPhone'), gAge = $('gAge'), gNotes = $('gNotes');
-var errChild = $('errChild'), errParent = $('errParent'), errPhone = $('errPhone'), errAge = $('errAge'), errNotes = $('errNotes');
+var inChild = $('inChild'), inParent = $('inParent'), inEmail = $('inEmail'), inPhone = $('inPhone'), inTime = $('inTime'), inAge = $('inAge'), inNotes = $('inNotes');
+var gChild = $('gChild'), gParent = $('gParent'), gEmail = $('gEmail'), gPhone = $('gPhone'), gTime = $('gTime'), gAge = $('gAge'), gNotes = $('gNotes');
+var errChild = $('errChild'), errParent = $('errParent'), errEmail = $('errEmail'), errPhone = $('errPhone'), errTime = $('errTime'), errAge = $('errAge'), errNotes = $('errNotes');
 var btnSubmitKid = $('btnSubmitKid');
 
 var selectedDaycareId = null;
@@ -388,7 +401,7 @@ function openForm(id, name) {
   formOverlay.classList.add('open');
   kidFormWrap.style.display = 'block';
   kidSuccess.classList.remove('show');
-  clrKid();
+  resetKidForm();
 }
 
 function closeForm() {
@@ -396,16 +409,19 @@ function closeForm() {
   selectedDaycareId = null;
 }
 
-// Close overlay on click outside
 formOverlay.onclick = function(e) {
   if (e.target === formOverlay) closeForm();
 };
 
 function clrKid() {
-  [errChild, errParent, errPhone, errAge, errNotes].forEach(function(e){ e.textContent=''; e.classList.remove('show'); });
-  [gChild, gParent, gPhone, gAge, gNotes].forEach(function(g){ g.classList.remove('err'); });
+  [errChild, errParent, errEmail, errPhone, errTime, errAge, errNotes].forEach(function(e){ e.textContent=''; e.classList.remove('show'); });
+  [gChild, gParent, gEmail, gPhone, gTime, gAge, gNotes].forEach(function(g){ g.classList.remove('err'); });
   kidBanner.textContent=''; kidBanner.className='banner';
-  inChild.value=''; inParent.value=''; inPhone.value=''; inAge.value=''; inNotes.value='';
+}
+
+function resetKidForm() {
+  clrKid();
+  inChild.value=''; inParent.value=''; inEmail.value=''; inPhone.value=''; inTime.value=''; inAge.value=''; inNotes.value='';
 }
 
 function se(e, g, m) { e.textContent = m; e.classList.toggle('show', !!m); g.classList.toggle('err', !!m); }
@@ -414,14 +430,18 @@ btnSubmitKid.onclick = function() {
   clrKid();
   var child = inChild.value.trim();
   var parent = inParent.value.trim();
+  var email = inEmail.value.trim();
   var phone = inPhone.value.trim();
+  var timePeriod = inTime.value;
   var age = inAge.value;
   var notes = inNotes.value.trim();
   var hasErr = false;
 
   if (!child) { se(errChild, gChild, "Enter child's name"); hasErr = true; }
   if (!parent) { se(errParent, gParent, 'Enter your name'); hasErr = true; }
+  if (!email) { se(errEmail, gEmail, 'Enter your email'); hasErr = true; }
   if (!phone) { se(errPhone, gPhone, 'Enter your phone'); hasErr = true; }
+  if (!timePeriod) { se(errTime, gTime, 'Select a time period'); hasErr = true; }
   if (!age) { se(errAge, gAge, 'Select an age group'); hasErr = true; }
 
   if (hasErr) return;
@@ -435,21 +455,27 @@ btnSubmitKid.onclick = function() {
   btnSubmitKid.disabled = true;
   btnSubmitKid.textContent = 'Submitting...';
 
-  db.collection('kid_registrations').add({
+  var kidData = {
     daycareId: selectedDaycareId,
     childName: child,
     parentName: parent,
+    parentEmail: email,
     phone: phone,
+    timePeriod: timePeriod,
     ageGroup: age,
     notes: notes,
     daycareName: selectedDaycareName.textContent.replace('Daycare: ', ''),
     status: 'pending',
     approved: false,
     timestamp: firebase.firestore.FieldValue.serverTimestamp()
-  }).then(function() {
+  };
+  console.log('Submitting kid registration:', kidData);
+  db.collection('kid_registrations').add(kidData).then(function() {
+    console.log('Kid registration saved successfully!');
     kidFormWrap.style.display = 'none';
     kidSuccess.classList.add('show');
   }).catch(function(err) {
+    console.error('Kid registration FAILED:', err.message);
     kidBanner.textContent = 'Error: ' + (err.message || 'Could not submit.');
     kidBanner.className = 'banner error';
     btnSubmitKid.disabled = false;

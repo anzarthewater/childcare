@@ -4,10 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin - UCDS Childcare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: Verdana, Geneva, sans-serif;
+      font-family: 'Roboto', Arial, sans-serif;
       background: #f5f5f5;
       min-height: 100vh;
       color: #111;
@@ -272,14 +273,13 @@
   </div>
 
   <div class="container">
-    <!-- Not signed in -->
+    
     <div class="signin-prompt" id="promptSignIn">
       <h2>Admin Access Only</h2>
       <p>Please sign in to manage daycare registrations.</p>
       <a href="signin.html" class="btn">Sign In</a>
     </div>
 
-    <!-- Not admin -->
     <div class="denied-prompt" id="deniedPrompt" style="display:none;">
       <div class="icon">&#128274;</div>
       <h2>Access Denied</h2>
@@ -288,13 +288,11 @@
       <p style="margin-top:12px;font-size:12px;color:#999;">Your email: <span id="deniedEmail"></span></p>
     </div>
 
-    <!-- Loading -->
     <div class="loading" id="loadingState">
       <div class="spinner"></div>
       <p>Loading submissions...</p>
     </div>
 
-    <!-- Stats -->
     <div class="stats" id="statsRow" style="display:none;">
       <div class="stat-card">
         <div class="num purple" id="statTotal">0</div>
@@ -314,20 +312,17 @@
       </div>
     </div>
 
-    <!-- Filter -->
     <div class="filter-bar" id="filterBar" style="display:none;">
       <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">All</button>
       <button class="filter-btn" data-filter="approved" onclick="setFilter('approved')">Approved</button>
       <button class="filter-btn" data-filter="pending" onclick="setFilter('pending')">Pending</button>
     </div>
 
-    <!-- Empty -->
     <div class="empty" id="emptyState" style="display:none;">
       <h2>No submissions yet</h2>
       <p>Registrations will appear here once daycares fill out the form.</p>
     </div>
 
-    <!-- Submissions list -->
     <div id="submissionsList"></div>
   </div>
 
@@ -435,7 +430,6 @@ function renderList() {
     html += '    <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value">' + escapeHtml(d.phone || '—') + '</span></div>';
     html += '    <div class="detail-row"><span class="detail-label">Description</span><span class="detail-value desc">' + escapeHtml(d.description || '—') + '</span></div>';
 
-    // Kids registered to this daycare
     var kids = kidsByDaycare[id] || [];
     html += '    <div class="kids-section">';
     html += '      <h4>Registered Kids (' + kids.length + ')</h4>';
@@ -445,7 +439,7 @@ function renderList() {
       kids.forEach(function(k) {
         html += '      <div class="kid-card">';
         html += '        <div class="kid-name">' + escapeHtml(k.childName || 'Unnamed') + '</div>';
-        html += '        <div class="kid-detail"><strong>Parent:</strong> ' + escapeHtml(k.parentName || '—') + ' &middot; <strong>Age:</strong> ' + escapeHtml(k.ageGroup || '—') + ' &middot; <strong>Phone:</strong> ' + escapeHtml(k.phone || '—') + '</div>';
+        html += '        <div class="kid-detail"><strong>Parent:</strong> ' + escapeHtml(k.parentName || '—') + ' &middot; <strong>Age:</strong> ' + escapeHtml(k.ageGroup || '—') + ' &middot; <strong>Time:</strong> ' + escapeHtml(k.timePeriod || '—') + ' &middot; <strong>Phone:</strong> ' + escapeHtml(k.phone || '—') + '</div>';
         if (k.notes) html += '        <div class="kid-detail"><strong>Notes:</strong> ' + escapeHtml(k.notes) + '</div>';
         html += '      </div>';
       });
@@ -473,7 +467,6 @@ function toggleApprove(id, approve) {
   db.collection('registrations').doc(id).update({
     approved: approve
   }).then(function() {
-    // Update local data
     allDocs.forEach(function(doc) {
       if (doc.id === id) {
         var data = doc.data();
@@ -500,7 +493,6 @@ function updateStats() {
   statApproved.textContent = approved;
   statPending.textContent = pending;
 
-  // Count total kids across all daycares
   var kidCount = 0;
   for (var key in kidsByDaycare) {
     kidCount += kidsByDaycare[key].length;
@@ -542,17 +534,18 @@ function escapeHtml(str) {
 function loadKidsData() {
   db.collection('kid_registrations').get().then(function(kidSnap) {
     kidsByDaycare = {};
+    console.log('Kid registrations loaded: ' + kidSnap.docs.length + ' total');
     kidSnap.docs.forEach(function(kidDoc) {
       var kd = kidDoc.data();
       var daycareId = kd.daycareId;
+      console.log('  Kid: ' + (kd.childName || 'unnamed') + ' -> daycareId: ' + daycareId);
       if (!kidsByDaycare[daycareId]) kidsByDaycare[daycareId] = [];
       kidsByDaycare[daycareId].push(kd);
     });
-    // Re-render to show kids
     updateStats();
     renderList();
-  }).catch(function() {
-    // Kid data unavailable — daycares still show
+  }).catch(function(err) {
+    console.error('Failed to load kid registrations:', err.message);
     kidsByDaycare = {};
     updateStats();
     renderList();
@@ -571,7 +564,6 @@ function loadAdminData() {
     .then(function(regSnap) {
       kidsByDaycare = {};
       renderSubmissions(regSnap);
-      // Load kid registrations separately — won't break the page if it fails
       loadKidsData();
     })
     .catch(function(err) {
@@ -597,7 +589,6 @@ if (auth) {
       signOutLink.style.display = 'inline';
       userLabel.textContent = user.displayName || user.email || '';
 
-      // Check if user is in admins collection
       db.collection('admins').doc(user.email).get().then(function(adminDoc) {
         if (adminDoc.exists) {
           loadAdminData();
@@ -606,7 +597,6 @@ if (auth) {
           deniedEmail.textContent = user.email;
         }
       }).catch(function() {
-        // Can't verify admin status — deny access
         deniedPrompt.style.display = 'block';
         deniedEmail.textContent = user.email + ' (permission check failed)';
       });
